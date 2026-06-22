@@ -63,7 +63,6 @@ For receipts and reproduction:
 - [`docs/frontend.md`](docs/frontend.md) — JS bundle: cluster pinning, backend host, endpoint catalog
 - [`tools/`](tools/) — Python scripts that reproduce every on-chain claim
 - [`trading/`](trading/) — scripts that *act*: place/claim bets, snipe new markets, listen to activity, drive the backend (simulate by default, `--send` to broadcast)
-- [`playground/`](playground/) — surfpool local-fork scenarios for counterfactuals the live chain can't answer (admin instructions, stranded-vault edge cases, IDL/binary drift regression); findings carry `[local-fork]` provenance and don't promote into `docs/` without re-verification on live devnet
 
 ## Reproduce
 

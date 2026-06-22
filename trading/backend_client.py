@@ -6,9 +6,9 @@ and the indexed market read endpoints. The backend's view (an indexed subset,
 ~7.5k markets) is intentionally narrower than the on-chain Factory's market
 count — see docs/frontend.md.
 
-Reuses the verified SIWS flow from playground/_faucet_test.py and the shared
-on-chain primitives in _chain.py (keypair loading, ATA derivation, RPC). No
-private key or JWT is ever embedded, written, or printed.
+Implements the verified Sign-In-With-Solana flow and reuses the shared on-chain
+primitives in _chain.py (keypair loading, ATA derivation, RPC). No private key
+or JWT is ever embedded, written, or printed.
 
 Usage:
   uv run trading/backend_client.py totals
@@ -67,8 +67,8 @@ def challenge(client: httpx.Client, pubkey: str) -> tuple[str, str | None]:
 def login(client: httpx.Client, kp: Keypair) -> str:
     """Run the full SIWS handshake and return a JWT bearer token.
 
-    challenge -> ed25519-sign the message bytes -> login. Mirrors the working
-    payload/signature variants from playground/_faucet_test.py.
+    challenge -> ed25519-sign the message bytes -> login, trying the known
+    working payload/signature variants.
     """
     pubkey = str(kp.pubkey())
     message, nonce = challenge(client, pubkey)
