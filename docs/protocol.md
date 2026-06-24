@@ -145,7 +145,7 @@ The IDL declares accounts and instructions but not the arithmetic the `place_bet
 
 ### Time-weighted shares
 
-A bet mints fewer shares than its token amount, scaled by how early it lands in the round. Across 89 positions sampled on market 55114, the per-position `shares / amount` ratio spans `0.2001 → 1.0000` with none above 1.0 — consistent with a 1.0× multiplier for the earliest bets decaying toward ~0.2× near the deadline. The exact curve is handler logic, not on-chain-readable; only the 1.0× ceiling and ~0.2× floor are observed. The sampled market in [on-chain-state.md](on-chain-state.md) shows the same effect (yes 127.71M amount → 110.02M shares ≈ 0.86×).
+A bet mints fewer shares than its token amount, scaled by how early it lands in the round. Across 89 positions sampled on market 55114, the per-position `shares / amount` ratio spans `0.2001 → 1.0000` with none above 1.0 — consistent with a 1.0× multiplier for the earliest bets decaying toward ~0.2× near the deadline. Only the 1.0× ceiling and ~0.2× floor are visible from position data; the exact multiplier function was later recovered from the deployed bytecode — see [`../reverse-engineering/`](../reverse-engineering/). Pumpcade's own docs describe the same shape at a high level ([docs.cade.market](https://docs.cade.market/mechanics/parimutuel-markets)). The sampled market in [on-chain-state.md](on-chain-state.md) shows the same effect (yes 127.71M amount → 110.02M shares ≈ 0.86×).
 
 ### Payout formula (principal-protected parimutuel)
 

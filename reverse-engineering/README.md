@@ -15,9 +15,10 @@ share-multiplier curve, a formula the IDL never declares.
 - `[RE]` **You get full shares for the first ~10% of a market's life, then they
   fall off a cliff.** Bet early and your tokens convert to shares 1-for-1; bet late
   and you get as little as a fifth of that. For a 1-minute market the "full value"
-  window is the **first ~6 seconds** (~30s for a 5-minute one). *(Prior work knew
-  shares were time-weighted within a ~0.2–1.0 range; the exact curve, the flat
-  head, and the timings are new here.)*
+  window is the **first ~6 seconds** (~30s for a 5-minute one). *(Pumpcade's own
+  docs already describe this shape — a full-value early window decaying to a ~0.2×
+  floor; see the note below. What's new here is the **exact** multiplier function,
+  recovered from the binary and confirmed against live on-chain bets.)*
 - `[RE]` **Inside that early window, timing doesn't matter — information does.**
   Every bet in the head window mints the same shares, so there's no penalty for
   waiting a few seconds to read the opening odds and the price feed before
@@ -61,8 +62,9 @@ share-multiplier curve, a formula the IDL never declares.
   enters the pool (re-confirmed from the `÷10000` bps math). No spread, but 1% per
   bet — frequency is what costs you.
 
-**The formula** — the multiplier curve is `[RE]`; the 1% fee and the floor-payout
-shape were `[prior]`:
+**The formula** — the **exact** multiplier function is `[RE]`; the time-decay
+*shape*, the 1% fee, and the floor-payout shape were `[prior]` (and Pumpcade's own
+docs describe the shape — see the note below):
 
 ```
 ratio = (end_time - now) / (end_time - creation_time)   # how much of the window is left
@@ -70,6 +72,13 @@ multiplier = 1.0                          if ratio >= 0.9   # the flat "full val
            = 0.8 * (ratio / 0.9)**2 + 0.2 otherwise         # quadratic decay to a 0.2 floor
 shares = floor( bet_amount * 0.99 * multiplier )            # 0.99 = after the 1% fee
 ```
+
+> **Note — Pumpcade documents the shape, not the formula.** Pumpcade's own docs
+> ([docs.cade.market → Parimutuel Markets](https://docs.cade.market/mechanics/parimutuel-markets))
+> describe the time-weighting — a full-value early window decaying to a ~0.2× floor —
+> and the payout formula. What this walkthrough adds is the **exact** multiplier
+> function above (the precise functional form isn't published), recovered from
+> bytecode and verified against live bets in Step 6.
 
 The rest of this doc is *how* we recovered all of that from raw bytes.
 

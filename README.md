@@ -16,7 +16,7 @@ Two surfaces sit on top of each other: the **on-chain program** (the source of t
 
 The findings that aren't obvious from the docs or the IDL — each links to its receipts.
 
-- **The exact bet-pricing curve, recovered from the deployed bytecode** (the IDL never declares it). Shares aren't 1:1 with your stake — they're time-weighted by how early you bet. We disassembled the stripped sBPF binary, found the `place_bet` handler by behavior, pulled the IEEE-754 constants out of the soft-float math, and **confirmed the curve against live on-chain logs to three decimals.** → [`reverse-engineering/`](reverse-engineering/)
+- **The exact bet-pricing curve, recovered from the deployed bytecode.** Shares aren't 1:1 with your stake — they're time-weighted by how early you bet. Pumpcade's [docs](https://docs.cade.market/mechanics/parimutuel-markets) describe the *shape* (a full-value early window decaying to a ~0.2× floor); the **exact formula** is published in neither those docs nor the IDL. We disassembled the stripped sBPF binary, found the `place_bet` handler by behavior, pulled the IEEE-754 constants out of the soft-float math, and **confirmed the curve against live on-chain logs to three decimals.** → [`reverse-engineering/`](reverse-engineering/)
 
   ```
   ratio      = (end_time - now) / (end_time - creation_time)   # fraction of the round still left
