@@ -20,7 +20,7 @@ Seven protocol instructions plus standard Anchor IDL ops (`IdlCreateAccount`, `I
 | Instruction | Effect | IDL signer slot |
 |---|---|---|
 | `initialize_factory` | One-shot; sets factory authority + treasury | `authority` |
-| `configure_fees` | Sets protocol / creator / streamer fee bps. Total cap enforced by error 6015 | `authority` |
+| `configure_fees` | Sets protocol / creator / streamer fee bps. Total cap enforced by error 6016 (`FeesTooHigh`; 6015 in the IDL) | `authority` |
 | `update_treasury` | Redirects treasury account | `authority` |
 | `create_market` | Allocates Market PDA + token vault PDA | `authority` |
 | `place_bet` | Transfers tokens from user → vault; deducts protocol / creator / streamer fees inline; writes `UserPosition` | `user` |
@@ -107,6 +107,8 @@ bump                u8
 
 ## Error enum (from IDL)
 
+These are the IDL's codes. The deployed binary has one extra variant at 6002, so every code ≥ 6002 is the IDL code + 1 on-chain; the real table is in [`../reverse-engineering/handlers.md`](../reverse-engineering/handlers.md).
+
 | Code | Name | Message |
 |---|---|---|
 | 6000 | DescriptionTooLong | max 200 characters |
@@ -163,16 +165,16 @@ The on-chain IDL is admin-rewritable. Two divergences between the IDL and the de
 
 ### `create_market` instruction data
 
-The IDL lists five arguments (`market_id u64`, `description string`, `end_time i64`, `creator pubkey`, `streamer pubkey`), which sum to `88 + len(description)` bytes after the 8-byte discriminator. Live transactions of this instruction carry **8–9 additional trailing bytes** beyond that. Submitting an instruction with only the five IDL-declared args fails inside the program with Anchor error 102 (`InstructionDidNotDeserialize: The program could not deserialize the given instruction`); appending nine zero bytes (`0x00 0x00 … 0x00`) allows deserialization to proceed. The exact types of the trailing fields are not declared in the IDL; the program's emitted `Market <id> created` log line names `custom_duration` and `expected_duration`, consistent with two additional fields after the IDL-declared ones.
+The IDL lists five arguments (`market_id u64`, `description string`, `end_time i64`, `creator pubkey`, `streamer pubkey`), which sum to `88 + len(description)` bytes after the 8-byte discriminator. Live transactions of this instruction carry **9 additional trailing bytes** beyond that. Submitting an instruction with only the five IDL-declared args fails inside the program with Anchor error 102 (`InstructionDidNotDeserialize: The program could not deserialize the given instruction`); appending nine zero bytes (`0x00 0x00 … 0x00`) allows deserialization to proceed. The IDL does not declare them; the bytecode reverse shows they are `is_custom: bool` + `duration: i64` (1 + 8 bytes), matching the `custom_duration` / `expected_duration` fields in the `Market <id> created` log line — see [`../reverse-engineering/handlers.md`](../reverse-engineering/handlers.md).
 
 Sample range observed (1.75 h window, 23 `create_market` instructions): total instruction-data byte sizes from 125 to 155.
 
-### Error code 6013 label
+### Error codes shifted +1 from 6002
 
-The IDL labels code 6013 as `NoWinningBets` with message `No one bet on the winning side`. The BPF binary emits `Error Code: Unauthorized. Error Number: 6013` for this code in transactions where the instruction handler rejects an unauthorized caller (see [trust-model.md](trust-model.md) for a reproduction). Client code that maps error codes by IDL name will misclassify this case.
+The binary's error enum has a variant the IDL omits — `ExpectedDurationMustBePositive` at 6002 — so every code ≥ 6002 is the IDL code + 1. Binary 6013 is therefore `Unauthorized` (IDL 6012), which is why handlers reject unauthorized callers with `Error Code: Unauthorized. Error Number: 6013` (see [trust-model.md](trust-model.md)) while the IDL lists 6013 as `NoWinningBets`. Client code that maps error codes by the IDL mislabels every code ≥ 6002. Corrected table: [`../reverse-engineering/handlers.md`](../reverse-engineering/handlers.md).
 
 ### Reproducing the divergence checks
 
 - **IDL byte-equivalence.** `getAccountInfo` on `BBmdk…943CX` returns 3,544 bytes laid out as Anchor IDL account: 8-byte discriminator + 32-byte authority + 4-byte u32 LE data_len + zlib-compressed JSON. Decompressing yields the same JSON as `pumpcade_idl.json`.
 - **`create_market` trailing bytes.** Decode the `data` field of any recent `create_market` instruction (filter program instructions whose first 8 bytes equal `67e261ebc8bcfbfe`); the byte length will exceed `88 + len(description)`.
-- **Error 6013 label.** Construct a `create_market` instruction signed by any keypair other than `factory.authority` and submit it via `sendTransaction` with `skipPreflight=true`; the resulting transaction's log includes `Error Code: Unauthorized. Error Number: 6013`.
+- **Error code shift.** Construct a `create_market` instruction signed by any keypair other than `factory.authority` and submit it via `sendTransaction` with `skipPreflight=true`; the resulting transaction's log includes `Error Code: Unauthorized. Error Number: 6013`.

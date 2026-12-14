@@ -33,7 +33,7 @@ The IDL declares each admin instruction's `authority` account as `signer: true` 
 | `configure_fees` | 6013 | `AnchorError caused by account: factory. Error Code: Unauthorized. Error Number: 6013.` | [`2GJCYA1v…byaf`](https://explorer.solana.com/tx/2GJCYA1vYh8EBdU4Djjbxkqnu8do5kf3LDtnLHNkT9p3mzxfrYg9wCdq939B3kWVgHQhfoamPSoxLqh8yFoYbyaf?cluster=devnet) |
 | `update_treasury` | 6013 | `AnchorError caused by account: factory. Error Code: Unauthorized. Error Number: 6013.` | [`5WvD4tnJ…X8oF`](https://explorer.solana.com/tx/5WvD4tnJQ5Y3yEtcnpdBLXhjHcQ5roKQhwLqt8LX6xMqV1qYGSYRrhHCDomfbNeZA5Wj9ofXTYyYfKdcgkbfX8oF?cluster=devnet) |
 
-All four log lines have identical wording — same custom error code (6013), same Anchor error label (`Unauthorized`), same account attribution (`factory`). The error label disagrees with the IDL (which labels 6013 as `NoWinningBets`); see the IDL/binary drift note in [protocol.md](protocol.md).
+All four log lines have identical wording — same custom error code (6013), same Anchor error label (`Unauthorized`), same account attribution (`factory`). The IDL lists 6013 as `NoWinningBets` because it omits one error variant at 6002, so every binary code ≥ 6002 is the IDL code + 1: binary 6013 is the IDL's 6012 `Unauthorized`. Full table in [`../reverse-engineering/handlers.md`](../reverse-engineering/handlers.md).
 
 Three facts follow from this set of transactions:
 
@@ -62,7 +62,7 @@ The instruction is therefore protected against re-initialization by Anchor's acc
 Independent of the admin key, these properties hold as long as the program is not upgraded:
 
 - **No on-chain oracle proof.** `resolve_market`'s only IDL argument is `yes_wins: bool`. The IDL defines no oracle account, no signed commitment, and no challenge window.
-- **No refund instruction.** No IDL instruction refunds bettors. Error 6013 (whatever its label in this binary) is terminal.
+- **No refund instruction.** No IDL instruction refunds bettors. Error 6014 (`NoWinningBets`, IDL 6013: no one bet on the winning side) is terminal.
 - **No protocol-wide token.** `Market.token_mint` is per-market; the program does not require a privileged mint.
 - **No structured events.** The IDL `events` array is empty; consumers must parse `Program log:` strings (see [protocol.md](protocol.md)).
 

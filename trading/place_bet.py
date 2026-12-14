@@ -49,7 +49,7 @@ def main(argv: list[str]) -> int:
     now = int(time.time())
     secs_left = market["end_time"] - now
     if secs_left <= 0:
-        print(f"warning: round looks ended ({-secs_left}s ago); program will likely reject (6004 MarketEnded)")
+        print(f"warning: round looks ended ({-secs_left}s ago); program will likely reject (6005 MarketEnded)")
 
     # Resolve amount: raw passthrough or convert from UI units via mint decimals.
     if args.amount_raw is not None:

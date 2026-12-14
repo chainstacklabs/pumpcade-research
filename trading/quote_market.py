@@ -5,9 +5,10 @@ prints implied probabilities and the empirically-estimated per-side share
 multiplier, then (optionally) projects payout/ROI for a hypothetical bet using
 the principal-protected parimutuel formula from docs/protocol.md.
 
-The bet projection is an ESTIMATE: the time-weight share curve isn't
-on-chain-readable (we back it out of the side's current shares/pool ratio), and
-the losing pool is a live snapshot that grows as others bet before resolution.
+The bet projection is an ESTIMATE: the exact per-bet curve is known (see
+reverse-engineering/), but this script estimates the multiplier from the side's
+aggregate shares/pool ratio, and the losing pool is a live snapshot that grows
+as others bet before resolution.
 
 No keypair, no writes, no broadcast.
 Usage: uv run trading/quote_market.py <market_id> [--amount <ui_float>] [--side yes|no]
