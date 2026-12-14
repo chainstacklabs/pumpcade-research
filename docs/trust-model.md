@@ -2,7 +2,7 @@
 
 Derived from `pumpcade_idl.json`, JSON-RPC against devnet, and empirical instruction-submission tests. Only consequences observable from program state, IDL, or runtime behavior — no off-chain narrative. The signer-test transactions below are devnet txs that still resolve.
 
-Verified: 2026-06-18 (devnet).
+Verified: 2026-12-14 (devnet) for the authority overlap: upgrade authority via `verify_program.py`, IDL authority via `verify_idl.py`, and Factory authority/treasury via `read_factory.py`. The signer tests below were run 2026-06-18 and not re-run, because this refresh was read-only.
 
 ## Authority overlap
 
