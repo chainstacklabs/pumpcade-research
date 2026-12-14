@@ -7,7 +7,8 @@ Every instruction these scripts build is byte- and account-exact against real
 on-chain transactions (the `place_bet` and `claim_winnings` account orders are
 checked positionally against live txs). The economics they use — 1% upfront fee,
 time-weighted shares, principal-protected parimutuel payout — are the verified
-ones from [`../docs/protocol.md`](../docs/protocol.md).
+ones from [`../docs/protocol.md`](../docs/protocol.md). `quote_market.py`'s share
+multiplier is an estimate, not the verified curve (see Notes).
 
 > **Devnet only. Your keys, your risk.** No private key is ever embedded, written,
 > or logged. Every write **simulates by default** and only broadcasts with an
@@ -28,7 +29,7 @@ and airdrop a little devnet SOL for fees (`solana airdrop 1 <pubkey> --url devne
 
 | Script | What it does | Writes? |
 |---|---|---|
-| `quote_market.py <id> [--amount --side]` | Odds, time left, share multiplier, projected payout/ROI for a hypothetical bet | read-only |
+| `quote_market.py <id> [--amount --side]` | Odds, time left, estimated share multiplier, projected payout/ROI for a hypothetical bet | read-only |
 | `watch_markets.py [--poll] [--kind …]` | Live stream of created/bet/resolved/claimed events, parsed from program logs | read-only |
 | `place_bet.py <id> <yes\|no> --amount N` | Build + simulate (or `--send`) a `place_bet` | simulate → `--send` |
 | `claim.py <id>` | Project payout, then simulate (or `--send`) a `claim_winnings` | simulate → `--send` |
@@ -71,10 +72,14 @@ uv run trading/claim.py 55114 --send
 
 ## Notes
 
-- **Listener delivery.** `watch_markets`/`snipe_market` default to polling
-  (`getSignaturesForAddress`), which is reliable on every endpoint. WebSocket
-  `logsSubscribe` (the `watch_markets` default) is lowest-latency but delivery is
-  provider-dependent — if it shows nothing, use `--poll`.
+- **Listener delivery.** `watch_markets` defaults to WebSocket `logsSubscribe`
+  (lowest latency, but delivery is provider-dependent — if it shows nothing, use
+  `--poll`). `snipe_market` always polls `getSignaturesForAddress`, which is
+  reliable on every endpoint.
+- **Quoted multiplier is an estimate.** `quote_market` backs the multiplier out of
+  the side's aggregate shares/pool ratio, not the exact per-bet curve in
+  [`../reverse-engineering/`](../reverse-engineering/), so it overstates shares
+  late in a round.
 - **Activity is intermittent.** Devnet market creation comes in bursts; a quiet
   listener usually means the chain is idle, not a bug.
 - **Amounts** are UI token units by default (`--amount 1.5`); pass `--amount-raw`

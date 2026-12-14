@@ -33,7 +33,7 @@ def main(argv: list[str]) -> int:
         return 1
 
     if not market["resolved"]:
-        print("market not resolved yet (program error 6007 MarketNotResolved)")
+        print("market not resolved yet (program error 6008 MarketNotResolved)")
         return 1
 
     winning_side = market["winning_side"]  # True=YES, False=NO
@@ -47,7 +47,7 @@ def main(argv: list[str]) -> int:
         return 1
 
     if pos["claimed"]:
-        print("already claimed (error 6008)")
+        print("already claimed (error 6009 AlreadyClaimed)")
         return 1
 
     # Pick the winning-side inputs to the payout formula.
@@ -65,7 +65,7 @@ def main(argv: list[str]) -> int:
         side = "NO"
 
     if winning_shares == 0:
-        print("no winning position on this market (error 6009)")
+        print("no winning position on this market (error 6010 NoWinningPosition)")
         return 1
 
     profit = (winning_shares * losing_pool) // total_winning_shares if total_winning_shares else 0

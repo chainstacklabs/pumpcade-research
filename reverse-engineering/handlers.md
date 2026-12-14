@@ -81,7 +81,7 @@ shifted +1** relative to the published IDL.
 | 6010 | User has no winning position | NoWinningPosition (6009) | claim |
 | 6011 | Invalid payout amount | InvalidPayout (6010) | claim |
 | 6012 | Math overflow | MathOverflow (6011) | (checked arith) |
-| 6013 | **Unauthorized** | NoWinningBets (6012→6013 in IDL) | admin auth + claim ownership |
+| 6013 | **Unauthorized** | Unauthorized (6012) | admin auth + claim ownership |
 | 6014 | No one bet on the winning side | NoWinningBets (6013) | claim |
 | 6015 | Insufficient funds in vault to pay all winners | InsufficientVaultFunds (6014) | claim |
 | 6016 | Total fees cannot exceed 10% | FeesTooHigh (6015) | configure_fees |
@@ -89,9 +89,11 @@ shifted +1** relative to the published IDL.
 | 6018 | Invalid creator account | InvalidCreator (6017) | create |
 | 6019 | Invalid streamer account | InvalidStreamer (6018) | create |
 
+\* Same message as 6004; the IDL also gives `MarketResolved` and `MarketAlreadyResolved` one text.
+
 **Consequence:** any client that maps error codes by the on-chain IDL mislabels
-everything ≥ 6002. The famous "`6013` shows as `Unauthorized` but the IDL says
-`NoWinningBets`" (trust-model.md) isn't a mislabel — binary `6013` *is*
+everything ≥ 6002. The "`6013` shows as `Unauthorized` but the IDL says
+`NoWinningBets`" observation (trust-model.md) isn't a mislabel — binary `6013` *is*
 `Unauthorized` (the IDL's 6012), shifted up one by the inserted variant.
 
 ## resolve_market — a bare admin assertion
@@ -110,7 +112,7 @@ The handler (function_8730) gates it with: 6008 (market resolved), 6009 (already
 claimed), 6010 (has a winning position), 6011 (payout valid), **6013
 (Unauthorized — the position must belong to the caller)**, 6014 (someone bet the
 winning side), and **6015 (vault has enough to pay)**. The 6015 path means a claim
-can fail if the vault is short — relevant to a solvency audit (Track C).
+can fail if the vault is short — relevant to a solvency audit.
 
 ## admin handlers
 
@@ -125,6 +127,6 @@ allocated, so re-init fails in `system_program::allocate`).
 
 ```bash
 # disassemble (see README step 4), then:
-grep -nE "stw .*, 6[0-9]{3}$" rbpf_disasm.txt      # every error code + line → enclosing function
+grep -nE "stw .*, 6[0-9]{3}$" $W/disasm.txt        # every error code + line → enclosing function
 # decode a live instruction's bytes to confirm a layout (see verify_multiplier.py for the RPC pattern)
 ```

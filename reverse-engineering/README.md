@@ -12,12 +12,12 @@ share-multiplier curve, a formula the IDL never declares.
 
 **The betting edge:**
 
-- `[RE]` **You get full shares for the first ~10% of a market's life, then they
-  fall off a cliff.** Bet early and your tokens convert to shares 1-for-1; bet late
+- `[prior]` **You get full shares for the first ~10% of a market's life, then they
+  decay.** Bet early and your tokens convert to shares 1-for-1; bet late
   and you get as little as a fifth of that. For a 1-minute market the "full value"
   window is the **first ~6 seconds** (~30s for a 5-minute one). *(Pumpcade's own
   docs already describe this shape — a full-value early window decaying to a ~0.2×
-  floor; see the note below. What's new here is the **exact** multiplier function,
+  floor; see the note below. `[RE]`: the **exact** multiplier function,
   recovered from the binary and confirmed against live on-chain bets.)*
 - `[RE]` **Inside that early window, timing doesn't matter — information does.**
   Every bet in the head window mints the same shares, so there's no penalty for
@@ -29,8 +29,8 @@ share-multiplier curve, a formula the IDL never declares.
   bet late if you're nearly certain of the outcome.
 - `[RE]` **The chain already tells you the true odds.** Every bet logs its exact
   multiplier and shares, so you can read a market's real state from logs — no
-  guessing. (Our `quote_market.py` estimates this; it should use the real formula
-  below instead, which it now can.)
+  guessing. (`quote_market.py` estimates the multiplier from pool ratios; the
+  exact formula is in `verify_multiplier.py`.)
 
 **The risks to size around:**
 
