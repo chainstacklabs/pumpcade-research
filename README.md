@@ -4,7 +4,9 @@ Independent technical research on the **Pumpcade** prediction-market protocol on
 
 > **Devnet only.** Pumpcade is not on Solana mainnet at the time of last verification.
 > Not affiliated with Pumpcade or cade.market. Every claim here is reproducible from public RPC, the live cade.market JS bundle/backend, the on-chain Anchor IDL, or the deployed bytecode. Where useful we cross-check Pumpcade's own docs at `docs.cade.market` (treated as a claim to verify, not ground truth).
-> Last verified: 2026-06-24. Per-file verification dates are in each doc. No warranty — see `LICENSE`.
+> Last verified: 2026-12-14. Per-file verification dates are in each doc. No warranty — see `LICENSE`.
+
+> **Status 2026-12-14.** Program `8AEL…dfxB` has had no transactions since 2026-07-02; its code, IDL, Factory and authorities are unchanged. cade.market is now a waitlist page. Its bundle points at a different devnet program (`Fdk13…pHp2`, not analysed here) and serves its API from `cade.market`, and `api-dev.cade.market` no longer resolves. The frontend and backend descriptions below are from the 2026-06 build. See [`docs/frontend.md`](docs/frontend.md) and [`ADDRESSES.md`](ADDRESSES.md).
 
 ## What it is
 
@@ -36,7 +38,7 @@ The findings that aren't obvious from the docs or the IDL — each links to its 
   - **Principal-protected parimutuel payout**: `payout = principal + floor(your_winning_shares × losing_pool / total_winning_shares)`. Winners get their stake back plus a cut of the losing pool; the losing side funds the profit. Checked exact against a live claim tx. → [`docs/protocol.md`](docs/protocol.md)
   - **Time-weighted shares** observed across 89 positions, ratio spanning 0.20→1.00 — matching the curve above.
 
-- **The frontend runs on devnet by design.** cade.market resolves its RPC and cluster from env (`NEXT_PUBLIC_SOLANA_CLUSTER`, default `devnet`); the IDL is no longer shipped in the bundle; auth is Sign-In-With-Solana → JWT; a faucet dispenses 10k test USDC per wallet per 24h. → [`docs/frontend.md`](docs/frontend.md).
+- **The frontend runs on devnet by design** (2026-06 build; still `devnet` on 2026-12-14). cade.market resolves its RPC and cluster from env (`NEXT_PUBLIC_SOLANA_CLUSTER`, default `devnet`); the IDL is no longer shipped in the bundle; auth is Sign-In-With-Solana → JWT; a faucet dispenses 10k test USDC per wallet per 24h. → [`docs/frontend.md`](docs/frontend.md).
 
 ## If you're trading it
 
@@ -69,9 +71,9 @@ Seven instructions; discriminators, accounts, and the error enum are in [`docs/p
 | Redirect treasury | `update_treasury` | **admin only** | **yes** — governance |
 | Initialize factory | `initialize_factory` | **admin only**, one-shot | **yes** — already done at deploy |
 
-**Only possible on-chain:** the four admin/governance instructions above; betting/claiming **directly**, bypassing the backend and its JWT; creating a market with an **arbitrary `end_time`** and **any SPL mint**; **multiple simultaneous markets on one mint**; and reading the **full ~52k Market-PDA set** vs the backend's indexed ~7.5k.
+**Only possible on-chain:** the four admin/governance instructions above; betting/claiming **directly**, bypassing the backend and its JWT; creating a market with an **arbitrary `end_time`** and **any SPL mint**; **multiple simultaneous markets on one mint**; and reading the **full ~55.5k Market-PDA set** vs the backend's indexed ~7.5k (June 2026; the current backend reports 0 markets).
 
-### Backend (`api-dev.cade.market`)
+### Backend (`api-dev.cade.market`, 2026-06 build)
 
 Full endpoint catalog in [`docs/frontend.md`](docs/frontend.md). "Exclusive" = no on-chain equivalent.
 

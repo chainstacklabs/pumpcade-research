@@ -2,7 +2,7 @@
 
 This file is derived from `pumpcade_idl.json` at the repo root, which is byte-identical to the on-chain Anchor IDL account `BBmdk3qX3dnSTczwAsCFraUEX9WoL6BhZCi9eNP943CX` (`name:"pumpcade_protocol"`, `version:"0.1.0"`, `spec:"0.1.0"`). The cade.market JS bundle does not embed the IDL — the client builds instruction data directly (see [frontend.md](frontend.md)) — so the bundle is not a cross-check for this file. Where the deployed binary diverges from the IDL, see [Current IDL / binary divergences](#current-idl--binary-divergences).
 
-Verified: 2026-06-18 (devnet).
+Verified: 2026-12-14 (devnet). The live IDL account still equals `pumpcade_idl.json` (`uv run tools/verify_idl.py`), and the Factory fee bps are unchanged. The transaction-based economics below were measured 2026-06-18 and cite devnet txs that still resolve.
 
 ## Anchor metadata
 
