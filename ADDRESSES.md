@@ -43,7 +43,7 @@ The cade.market build live on 2026-12-14 sets `NEXT_PUBLIC_PUMPCADE_PROGRAM_ID` 
 
 | Address | Type | Observed |
 |---|---|---|
-| `Fdk13dh6CJQ29dgJqPQDdpn2Htrp9EJbfR8wYvn4pHp2` | Program (BPFLoaderUpgradeable) | executable; ProgramData `2VBWGfbqLm9C9WvY5dhC3rdSsszGvbYC1Es3tJReESvr`; last deploy slot 498,623,168 (block time 2026-09-15 05:56 UTC); upgrade authority `2b925n6Xb9kAG7SLjSFmRjjoZJgnX2hwpEoEFkQejiSR` (not #5); no account at its Anchor IDL address; newest transaction 2026-09-22 05:34 UTC |
+| `Fdk13dh6CJQ29dgJqPQDdpn2Htrp9EJbfR8wYvn4pHp2` | Program (BPFLoaderUpgradeable) | executable; ProgramData `2VBWGfbqLm9C9WvY5dhC3rdSsszGvbYC1Es3tJReESvr`; last deploy slot 498,623,168 (block time 2026-09-15 05:56 UTC); upgrade authority `2b925n6Xb9kAG7SLjSFmRjjoZJgnX2hwpEoEFkQejiSR` (not #5); no account at its Anchor IDL address; newest transaction 2026-09-22 05:34 UTC; at least 300,000 transactions between 2026-09-19 and 2026-09-22 (public devnet RPC, paginated `getSignaturesForAddress`), almost all paid by one fee payer |
 | `2mx9rR43WGb8uXeUbQBDTY99uXtNQ3rnoejczWU5FqDr` | Token-2022 mint (`NEXT_PUBLIC_SETTLEMENT_MINT`) | 6 decimals; mint authority, freeze authority, permanent delegate and transfer-hook authority all `FZfXKoVSzTfh7nGGc8uohbBxktUgfaPk8AgcWvxjtF9E`; transfer-hook program `CA8VVostjfUsKDhwXrjqNwVSM4i4woLRYvpjpPtzuNtj` |
 
 Both are null on testnet and mainnet-beta.

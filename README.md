@@ -1,5 +1,7 @@
 # pumpcade
 
+> **Pumpcade is now Cade (Cade Market).** The project trades as **Cade** at [cade.market](https://cade.market), with the token `Eg2y…2agu`; its X account was @cademarket. This repo keeps the name Pumpcade, which the program, IDL (`pumpcade_protocol`) and frontend config (`NEXT_PUBLIC_PUMPCADE_PROGRAM_ID`) still use.
+
 Independent technical research on the **Pumpcade** prediction-market protocol on Solana — reversed from the deployed program, the on-chain state, and the live cade.market frontend/backend.
 
 > **Devnet only.** Pumpcade is not on Solana mainnet at the time of last verification.
@@ -7,6 +9,12 @@ Independent technical research on the **Pumpcade** prediction-market protocol on
 > Last verified: 2026-12-14. Per-file verification dates are in each doc. No warranty — see `LICENSE`.
 
 > **Status 2026-12-14.** Program `8AEL…dfxB` has had no transactions since 2026-07-02; its code, IDL, Factory and authorities are unchanged. cade.market is now a waitlist page. Its bundle points at a different devnet program (`Fdk13…pHp2`, not analysed here) and serves its API from `cade.market`, and `api-dev.cade.market` no longer resolves. The frontend and backend descriptions below are from the 2026-06 build. See [`docs/frontend.md`](docs/frontend.md) and [`ADDRESSES.md`](ADDRESSES.md).
+>
+> **Also on 2026-12-14:**
+> - **The new program is idle too.** `Fdk13…pHp2` ran at least 300,000 devnet transactions between 2026-09-19 and 2026-09-22, almost all paid by one fee payer, and none since. cade.market's production build still points at it on devnet. Neither program exists on mainnet, and the program keys have never sent a mainnet transaction.
+> - **`docs.cade.market` returns 404,** including the pages cited below. Those citations refer to its earlier content.
+> - **The GitHub org `pumpcade` has no public repositories.** The X account @cademarket linked from cade.market was gone when we checked it by hand.
+> - **The CADE token `Eg2y…2agu` still trades** on PumpSwap and Meteora. Pump.fun creator fees on it were last distributed on 2026-12-02.
 
 ## What it is
 
