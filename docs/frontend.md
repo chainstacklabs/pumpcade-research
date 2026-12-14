@@ -75,7 +75,7 @@ The Anchor IDL is still not in the bundle: `pumpcade_protocol`, `Created with An
 
 ### Backend host
 
-The backend base is now `https://cade.market` (`NEXT_PUBLIC_GO_API_URL`). The bundle still names `api-dev.cade.market` in a host allow-set (`new Set(["api-dev.cade.market"])`). On 2026-12-14 that name was a CNAME to an AWS load-balancer name that returns NXDOMAIN (Cloudflare DNS-over-HTTPS `Status: 3`). The old host does not resolve, so `tools/api_probe.py` fails with a DNS error.
+The backend base is now `https://cade.market` (`NEXT_PUBLIC_GO_API_URL`). The bundle still names `api-dev.cade.market` in a host allow-set (`new Set(["api-dev.cade.market"])`). On 2026-12-14 that name was a CNAME to an AWS load-balancer name that returns NXDOMAIN (Cloudflare DNS-over-HTTPS `Status: 3`). The old host does not resolve; `tools/api_probe.py` and `trading/backend_client.py` now use `https://cade.market`.
 
 Responses are no longer wrapped in `{"data": …, "request_id": …}`. `GET /api/markets/totals` returns the bare object `{"total_count":0,"live_count":0,"resolved_count":0}`.
 

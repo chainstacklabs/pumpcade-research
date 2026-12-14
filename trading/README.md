@@ -22,8 +22,8 @@ export PUMPCADE_KEYPAIR=~/.config/solana/devnet.json   # a Solana CLI keypair (6
 # optional: SOLANA_RPC_URL / SOLANA_WSS_URL in .env (else public devnet)
 ```
 
-Fund it: `uv run trading/backend_client.py faucet` (10,000 test USDC, 24h/wallet),
-and airdrop a little devnet SOL for fees (`solana airdrop 1 <pubkey> --url devnet`).
+Fund it with devnet SOL for fees (`solana airdrop 1 <pubkey> --url devnet`). The site's
+test-USDC faucet was removed in late 2026, so you need the betting token from elsewhere.
 
 ## Scripts
 
@@ -34,7 +34,7 @@ and airdrop a little devnet SOL for fees (`solana airdrop 1 <pubkey> --url devne
 | `place_bet.py <id> <yes\|no> --amount N` | Build + simulate (or `--send`) a `place_bet` | simulate → `--send` |
 | `claim.py <id>` | Project payout, then simulate (or `--send`) a `claim_winnings` | simulate → `--send` |
 | `snipe_market.py --side --amount N` | Watch for new markets, filter, fire an early bet (time-weight favors early) | simulate → `--send` |
-| `backend_client.py {totals,markets,market,auth,faucet}` | The backend path: SIWS auth, faucet, indexed market reads | faucet only |
+| `backend_client.py {totals,markets,market}` | Indexed market reads from the backend at `cade.market`. Since late 2026 it indexes a different program, so it shows none of this one's markets; `auth` and `faucet` no longer work and say why | read-only |
 | `_chain.py` | Shared foundation: PDA/ATA derivation, instruction builders, simulate/send. Not a CLI. | — |
 
 `_chain.py` reuses the verified account decoders in `../tools/_accounts.py` as the

@@ -1,14 +1,12 @@
 """Pumpcade Go-backend client (devnet) — the "backend path" counterpart to the
 on-chain trading scripts.
 
-Talks to https://api-dev.cade.market: Sign-In-With-Solana auth, faucet claim,
-and the indexed market read endpoints. The backend's view (an indexed subset,
-~7.5k markets) is intentionally narrower than the on-chain Factory's market
-count — see docs/frontend.md.
-
-Implements the verified Sign-In-With-Solana flow and reuses the shared on-chain
-primitives in _chain.py (keypair loading, ATA derivation, RPC). No private key
-or JWT is ever embedded, written, or printed.
+Talks to https://cade.market (the backend moved there from api-dev.cade.market,
+which no longer resolves; verified 2026-12-14). The market read endpoints work.
+Since that move the backend indexes a different program than this repo
+documents (see docs/frontend.md), and two commands no longer work: login needs
+a Privy access token, so `auth` can't sign in with a keypair alone, and the
+faucet endpoint is gone. Both commands say so and exit.
 
 Usage:
   uv run trading/backend_client.py totals
@@ -21,21 +19,12 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import base64
 import sys
 
-import base58
 import httpx
-from solders.keypair import Keypair
-from solders.pubkey import Pubkey
 
-import _chain as c
 
-BASE_URL = "https://api-dev.cade.market"
-USDC_DEVNET_MINT = "GuQqYzfKHzU6kiCAqooYwbJdba9Ni77yqzP12vLYmnyc"
-
-# Keys the login payload may expose the JWT under (login data is a wrapped dict).
-_TOKEN_KEYS = ("token", "accessToken", "access_token", "jwt", "sessionToken")
+BASE_URL = "https://cade.market"
 
 
 # --- response envelope -------------------------------------------------------
@@ -52,73 +41,6 @@ def _unwrap(resp: httpx.Response):
     if isinstance(body, dict) and "data" in body:
         return body["data"]
     return body
-
-
-# --- auth (Sign-In-With-Solana) ----------------------------------------------
-
-
-def challenge(client: httpx.Client, pubkey: str) -> tuple[str, str | None]:
-    """POST /api/auth/challenge -> (SIWS message, nonce)."""
-    r = client.post(f"{BASE_URL}/api/auth/challenge", json={"publicKey": pubkey})
-    d = _unwrap(r)
-    return d["message"], d.get("nonce")
-
-
-def login(client: httpx.Client, kp: Keypair) -> str:
-    """Run the full SIWS handshake and return a JWT bearer token.
-
-    challenge -> ed25519-sign the message bytes -> login, trying the known
-    working payload/signature variants.
-    """
-    pubkey = str(kp.pubkey())
-    message, nonce = challenge(client, pubkey)
-
-    sig = kp.sign_message(message.encode("utf-8"))
-    sig_b58 = base58.b58encode(bytes(sig)).decode()
-    sig_b64 = base64.b64encode(bytes(sig)).decode()
-
-    variants = [
-        {"publicKey": pubkey, "signature": sig_b58, "message": message, "nonce": nonce},
-        {"publicKey": pubkey, "signature": sig_b64, "message": message, "nonce": nonce},
-        {"publicKey": pubkey, "signature": sig_b58, "message": message},
-    ]
-    for body in variants:
-        r = client.post(f"{BASE_URL}/api/auth/login", json=body)
-        if r.status_code in (200, 201):
-            data = r.json()
-            data = data.get("data", data) if isinstance(data, dict) else data
-            if isinstance(data, dict):
-                for k in _TOKEN_KEYS:
-                    if data.get(k):
-                        return data[k]
-            raise RuntimeError(f"login ok but no token in payload: {list(data) if isinstance(data, dict) else type(data)}")
-    raise RuntimeError("login failed: no signature/payload variant accepted")
-
-
-# --- faucet ------------------------------------------------------------------
-
-
-def faucet(client: httpx.Client, token: str, mint: str) -> dict:
-    """POST /api/faucet (real devnet write). Returns the response payload.
-
-    On success: {"amount":10000,"success":true,"signature":…}. A 429
-    FAUCET_COOLDOWN is returned as a dict rather than raised, so callers can show
-    the "available again in 24h" message.
-    """
-    r = client.post(
-        f"{BASE_URL}/api/faucet",
-        headers={"Authorization": f"Bearer {token}"},
-        json={"mint": mint},
-    )
-    if r.status_code == 429:
-        try:
-            return {"success": False, "cooldown": True, **r.json()}
-        except ValueError:
-            return {"success": False, "cooldown": True, "message": r.text}
-    return _unwrap(r)
-
-
-# --- market reads ------------------------------------------------------------
 
 
 def list_markets(client: httpx.Client, params: dict | None = None) -> list:
@@ -207,34 +129,22 @@ def _cmd_market(client: httpx.Client, market_id: str) -> int:
     return 0
 
 
+# Verified 2026-12-14: POST /api/auth/challenge answers 401 "privy_proof_required",
+# and POST /api/faucet answers 404.
+GONE = {
+    "auth": "login now needs a Privy access token (privy_proof_required); keypair sign-in no longer works",
+    "faucet": "the faucet was removed from cade.market (POST /api/faucet -> 404)",
+}
+
+
 def _cmd_auth(client: httpx.Client, keypair: str | None) -> int:
-    kp = c.load_keypair(keypair)
-    token = login(client, kp)
-    print(f"auth ok, token acquired (len={len(token)})")
-    return 0
+    print(f"auth: {GONE['auth']}", file=sys.stderr)
+    return 1
 
 
 def _cmd_faucet(client: httpx.Client, keypair: str | None) -> int:
-    kp = c.load_keypair(keypair)
-    token = login(client, kp)
-    print(f"auth ok, token acquired (len={len(token)})")
-    resp = faucet(client, token, USDC_DEVNET_MINT)
-    if resp.get("cooldown"):
-        msg = resp.get("message") or resp.get("error") or "faucet on cooldown (24h/wallet)"
-        print(f"cooldown: {msg}")
-        return 0
-    print(f"amount: {resp.get('amount')}")
-    print(f"success: {resp.get('success')}")
-    print(f"signature: {resp.get('signature')}")
-    # Show the resulting on-chain USDC balance for confirmation.
-    try:
-        addr = c.ata(kp.pubkey(), Pubkey.from_string(USDC_DEVNET_MINT))
-        res = c.rpc(c.rpc_url(), "getTokenAccountBalance", [str(addr)])
-        val = (res or {}).get("value") or {}
-        print(f"ata balance: {val.get('uiAmount')} (raw {val.get('amount')})")
-    except Exception as e:  # noqa: BLE001 — best-effort confirmation only
-        print(f"ata balance: unavailable ({e})")
-    return 0
+    print(f"faucet: {GONE['faucet']}", file=sys.stderr)
+    return 1
 
 
 def main(argv: list[str]) -> int:
