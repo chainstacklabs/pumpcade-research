@@ -2,6 +2,8 @@
 
 Shows the on-chain market counter and the backend's indexed count measure
 different things and never match — so the gap is not a "hidden markets" signal.
+Since late 2026 the backend indexes a different program (see docs/frontend.md),
+so its count no longer describes this program at all.
 Usage: uv run tools/api_probe.py
 """
 
@@ -14,9 +16,9 @@ from solders.pubkey import Pubkey
 
 from _rpc import PROGRAM_ID, devnet_url, get_account
 
-# Backend moved off Railway to api-dev.cade.market (verified 2026-06-01); responses are
-# wrapped as {"data": {...}, "request_id": "..."}.
-API_URL = "https://api-dev.cade.market/api/markets/totals"
+# Backend host: api-dev.cade.market until mid-2026 (responses wrapped in {"data": …}),
+# cade.market since (bare objects; api-dev no longer resolves). Verified 2026-12-14.
+API_URL = "https://cade.market/api/markets/totals"
 
 
 def main() -> int:
@@ -31,7 +33,7 @@ def main() -> int:
     r = httpx.get(API_URL, timeout=30)
     r.raise_for_status()
     body = r.json()
-    data = body.get("data", {}) if isinstance(body, dict) else {}
+    data = body.get("data", body) if isinstance(body, dict) else {}
     api_total = data.get("total_count")
 
     print(f"on-chain Factory.market_count: {onchain_count}")
